@@ -4,16 +4,31 @@ import Hero from './components/Hero'
 import MailScannerCard from './components/MailScannerCard'
 import ScannerInsightsCard from './components/ScannerInsightsCard'
 
-function mockAnalyze(text) {
-  // Simple heuristic: certain keywords or very short text = spam
-  const lower = text.toLowerCase().trim()
-  const spamKeywords = ['winner', 'congratulations', 'urgent', 'click here', 'free money', 'lottery', 'viagra', 'act now']
-  const hasSpamKeyword = spamKeywords.some((k) => lower.includes(k))
-  const isVeryShort = lower.split(/\s+/).filter(Boolean).length < 5
-  const verdict = hasSpamKeyword || (isVeryShort && lower.length < 30) ? 'spam' : 'safe'
-  const confidence = verdict === 'spam' ? 75 + Math.floor(Math.random() * 20) : 85 + Math.floor(Math.random() * 12)
-  const riskLevel = verdict === 'spam' ? (confidence > 90 ? 'High' : 'Medium') : 'Low'
-  return { verdict, confidence, riskLevel }
+function analyzeText(text) {
+  // Rule-based scanner per requirements
+  const lower = text.toLowerCase()
+  const spamKeywords = ["win", "free", "click here", "urgent", "lottery", "password", "otp", "bank"]
+  // Count unique keywords found
+  const found = spamKeywords.reduce((acc, k) => {
+    if (lower.includes(k)) acc.add(k)
+    return acc
+  }, new Set())
+  const count = found.size
+
+  const verdict = count >= 3 ? 'spam' : 'safe'
+  const riskLevel = verdict === 'spam' ? 'High' : 'Low'
+
+  // Confidence: deterministic and simple
+  let confidence
+  if (verdict === 'spam') {
+    // More keywords -> higher confidence
+    confidence = Math.min(99, 60 + count * 12)
+  } else {
+    // Fewer keywords -> higher confidence
+    confidence = Math.min(99, 85 - Math.max(0, 2 - count) * 8)
+  }
+
+  return { verdict, confidence, riskLevel, matchedKeywords: Array.from(found) }
 }
 
 export default function App() {
@@ -33,7 +48,7 @@ export default function App() {
     setIsScanning(true)
     setResult(null)
     setTimeout(() => {
-      setResult(mockAnalyze(trimmed))
+      setResult(analyzeText(trimmed))
       setIsScanning(false)
     }, 1200)
   }

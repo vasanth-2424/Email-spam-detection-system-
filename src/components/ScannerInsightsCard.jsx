@@ -3,7 +3,6 @@ import { Info, ShieldCheck, AlertTriangle } from 'lucide-react'
 export default function ScannerInsightsCard({ result, isScanning }) {
   const isEmpty = !result && !isScanning
   const isSpam = result?.verdict === 'spam'
-  const isSafe = result?.verdict === 'safe'
 
   return (
     <div className="bg-white rounded-2xl shadow-soft border border-slate-200/60 overflow-hidden transition-shadow hover:shadow-soft-lg h-full flex flex-col">
